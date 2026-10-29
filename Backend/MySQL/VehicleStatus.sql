@@ -1,5 +1,5 @@
 CREATE TABLE VehicleStatus (
-	`id` INT,
-    `name` TEXT NOT NULL,
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(50) NOT NULL,
     PRIMARY KEY (id)
 );
