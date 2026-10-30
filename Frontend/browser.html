@@ -1,104 +1,264 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Browse Vehicles — Truck & Trailer Rental</title>
-  <style>
-    :root { --ink:#0f1115; --muted:#6b7280; --accent:#1d4ed8; --radius:18px; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:#fff; color:var(--ink);
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.4; }
-    .page { max-width:1120px; margin:0 auto; padding:32px 24px 80px; }
-    h1 { font-size:30px; font-weight:700; margin:0 0 24px; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Browse Vehicles — Truck & Trailer Rental</title>
+    <style>
+      :root {
+        --ink: #0f1115;
+        --muted: #6b7280;
+        --accent: #1d4ed8;
+        --radius: 18px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fff;
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        line-height: 1.4;
+      }
+      .page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+      }
+      h1 {
+        font-size: 30px;
+        font-weight: 700;
+        margin: 0 0 24px;
+      }
 
-    .search-bar { border:2px solid var(--ink); border-radius:var(--radius); padding:22px;
-      display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:18px; align-items:end; margin-bottom:32px; }
-    .field label { display:block; font-weight:600; font-size:15px; margin-bottom:8px; }
-    .field input, .field select { width:100%; border:2px solid var(--ink); border-radius:10px;
-      padding:12px 14px; font-size:15px; font-family:inherit; background:#fff; }
-    .search-btn { background:var(--accent); color:#fff; border:none; border-radius:10px;
-      padding:13px 28px; font-size:15px; font-weight:600; cursor:pointer; }
-    .search-btn:hover { background:#1740b8; }
+      .search-bar {
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        padding: 22px;
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 18px;
+        align-items: end;
+        margin-bottom: 32px;
+      }
+      .field label {
+        display: block;
+        font-weight: 600;
+        font-size: 15px;
+        margin-bottom: 8px;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        border: 2px solid var(--ink);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 15px;
+        font-family: inherit;
+        background: #fff;
+      }
+      .search-btn {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 13px 28px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .search-btn:hover {
+        background: #1740b8;
+      }
 
-    .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
-    .card { border:2px solid var(--ink); border-radius:var(--radius); padding:18px; display:flex; flex-direction:column; }
-    .photo-box { background:#e9eaec; border-radius:12px; min-height:150px;
-      display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:15px; margin-bottom:16px; }
-    .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px; }
-    .card-name { font-size:18px; font-weight:700; }
-    .pill { font-size:13px; padding:5px 12px; border-radius:999px; white-space:nowrap; text-align:center; }
-    .pill-solid { border:2px solid var(--ink); }
-    .pill-dashed { border:2px dashed var(--ink); }
-    .card-meta { display:flex; justify-content:space-between; color:var(--muted); font-size:14px; margin-bottom:16px; }
-    .btn { margin-top:auto; border-radius:10px; padding:13px; font-size:15px; font-weight:600;
-      font-family:inherit; cursor:pointer; border:2px solid var(--ink); width:100%; }
-    .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-    .btn-outline { background:#fff; color:var(--ink); }
-    .btn-disabled { background:#f3f4f6; color:#9ca3af; cursor:not-allowed; }
+      .error {
+        color: #b00020;
+        font-weight: 600;
+        margin: -12px 0 20px;
+      }
 
-    .empty { text-align:center; color:var(--muted); padding:40px; grid-column:1/-1; }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+      .card {
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+      }
+      .photo-box {
+        background: #e9eaec;
+        border-radius: 12px;
+        min-height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 15px;
+        margin-bottom: 16px;
+      }
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .card-name {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .pill {
+        font-size: 13px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+        text-align: center;
+      }
+      .pill-solid {
+        border: 2px solid var(--ink);
+      }
+      .pill-dashed {
+        border: 2px dashed var(--ink);
+      }
+      .card-meta {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 16px;
+      }
+      .btn {
+        margin-top: auto;
+        border-radius: 10px;
+        padding: 13px;
+        font-size: 15px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        border: 2px solid var(--ink);
+        width: 100%;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .btn-outline {
+        background: #fff;
+        color: var(--ink);
+      }
+      .btn-disabled {
+        background: #f3f4f6;
+        color: #9ca3af;
+        cursor: not-allowed;
+      }
 
-    /* Modal */
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5);
-      display:none; align-items:center; justify-content:center; padding:24px; z-index:50; }
-    .modal-overlay.open { display:flex; }
-    .modal { background:#fff; border:2px solid var(--ink); border-radius:20px;
-      max-width:420px; width:100%; padding:40px 32px; text-align:center; }
-    .modal .icon { font-size:52px; }
-    .modal h2 { margin:14px 0 8px; }
-    .modal p { color:var(--muted); margin:0 0 24px; }
-    .modal button { background:var(--accent); color:#fff; border:none; border-radius:10px;
-      padding:12px 26px; font-size:15px; font-weight:600; cursor:pointer; }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 40px;
+        grid-column: 1/-1;
+      }
 
-    @media (max-width:860px) {
-      .search-bar { grid-template-columns:1fr 1fr; }
-      .cards { grid-template-columns:1fr; }
-    }
-  </style>
-</head>
-<body>
-  <main class="page">
-    <h1>Browse Vehicles</h1>
+      /* Modal */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        z-index: 50;
+      }
+      .modal-overlay.open {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        border: 2px solid var(--ink);
+        border-radius: 20px;
+        max-width: 420px;
+        width: 100%;
+        padding: 40px 32px;
+        text-align: center;
+      }
+      .modal .icon {
+        font-size: 52px;
+      }
+      .modal h2 {
+        margin: 14px 0 8px;
+      }
+      .modal p {
+        color: var(--muted);
+        margin: 0 0 24px;
+      }
+      .modal button {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 26px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
 
-    <div class="search-bar">
-      <div class="field">
-        <label for="type">Vehicle Type</label>
-        <select id="type">
-          <option>All types</option><option>Truck</option><option>Van</option><option>Trailer</option>
-        </select>
+      @media (max-width: 860px) {
+        .search-bar {
+          grid-template-columns: 1fr;
+        }
+        .cards {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <h1>Browse Vehicles</h1>
+
+      <div class="search-bar">
+        <div class="field">
+          <label for="type">Vehicle Type</label>
+          <select id="type">
+            <option value="" disabled selected>Types</option>
+            <option value="Truck">Truck</option>
+            <option value="Van">Van</option>
+            <option value="Trailer">Trailer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pickup">Pickup Date</label>
+          <input type="date" id="pickup" />
+        </div>
+        <button type="button" class="search-btn" id="searchBtn">Search</button>
       </div>
-      <div class="field">
-        <label for="size">Size</label>
-        <select id="size">
-          <option>Any size</option><option>Small</option><option>Medium</option><option>Large</option>
-        </select>
+
+      <!-- Error message goes HERE: between the search bar and the cards -->
+      <p class="error" id="error" hidden></p>
+
+      <!-- JS fills this -->
+      <div class="cards" id="cards"></div>
+    </main>
+
+    <!-- Hidden popup -->
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <div class="icon">🚧</div>
+        <h2>Under Development</h2>
+        <p>This feature isn't ready yet — check back soon!</p>
+        <button type="button" id="modalClose">Got it</button>
       </div>
-      <div class="field">
-        <label for="pickup">Pickup Date</label>
-        <input type="date" id="pickup">
-      </div>
-      <div class="field">
-        <label for="return">Return Date</label>
-        <input type="date" id="return">
-      </div>
-      <button type="button" class="search-btn" id="searchBtn">Search</button>
     </div>
 
-    <!-- JS fills this -->
-    <div class="cards" id="cards"></div>
-  </main>
-
-  <!-- Hidden popup -->
-  <div class="modal-overlay" id="modal">
-    <div class="modal">
-      <div class="icon">🚧</div>
-      <h2>Under Development</h2>
-      <p>This feature isn't ready yet — check back soon!</p>
-      <button type="button" id="modalClose">Got it</button>
-    </div>
-  </div>
-
-  <script src="process.js"></script>
-</body>
+    <script src="process.js"></script>
+  </body>
 </html>
