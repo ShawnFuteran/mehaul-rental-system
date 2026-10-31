@@ -1,38 +1,54 @@
 // ===== Config =====
-const SEARCH_URL = "http://localhost:8080/mehaul/search";
+const API_URL = "http://localhost:8080/mehaul/search";
 
-// GUESS: adjust the param names once you know what the backend expects
-function buildUrl(type, date) {
-  return SEARCH_URL + "?type=" + encodeURIComponent(type) +
-    "&date=" + encodeURIComponent(date);
+// Backend sizes are numbers (see VehicleType in the SQL file)
+const SIZE_LABELS = { 1: "Small", 2: "Medium", 3: "Large", 4: "Extra Large" };
+
+//  Match the database on the VehicleType name
+const CATEGORY_MATCH = {
+  Truck:   name => name.includes("Truck"),
+  Trailer: name => name.includes("Trailer"),
+  Van:     name => name === "Van",
+};
+
+// The backend's search endpoint reads ONE table per call:
+//   POST /mehaul/search  { "table": "...", "filters": { column: value | {min, max} } }
+async function queryTable(table, filters) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ table: table, filters: filters || {} }),
+  });
+  if (!res.ok) throw new Error(table + ": server returned " + res.status);
+  return res.json();
 }
 
-// GUESS: map whatever the backend returns into the shape cardHTML uses.
-// Change the right-hand side field names to match the real response.
+// Turns a vehicle from fetchVehicles into the shape the cards use
 function normalize(row) {
   return {
-    id: row.id,
-    name: row.name,
-    size: row.size,
-    capacity: row.capacity,
-    price: "$" + Number(row.price).toFixed(2) + " / day",
-    photoUrl: row.photoUrl,
+    id:        row.id,
+    name:      row.name,
+    size:      row.size,
+    capacity:  row.capacity,
+    price:     "$" + Number(row.price).toFixed(2) + " / day",
+    photoUrl:  row.photoUrl,
     available: row.available === true || row.available === 1,
   };
 }
 
 // ===== Mock data (so you can work without the backend) =====
-// Set to false once the backend is running and reachable.
+// true  = fake data, no backend needed
+// false = real backend (the Java server must be running)
 const USE_MOCK = false;
 
 // Mirrors the real VehicleType seed data. "category" is the dropdown value.
 const MOCK_TYPES = [
-  { id: 1, name: "Box Trailer", category: "Trailer", size: "Small", capacity: "2x10x8", price: 79.99 },
-  { id: 2, name: "Pickup Truck", category: "Truck", size: "Small", capacity: "2x10x8", price: 99.99 },
-  { id: 3, name: "Van", category: "Van", size: "Medium", capacity: "2x10x8", price: 109.99 },
-  { id: 4, name: "Box Truck 10'", category: "Truck", size: "Medium", capacity: "2x10x10", price: 139.99 },
-  { id: 5, name: "Box Truck 15'", category: "Truck", size: "Large", capacity: "2x10x15", price: 159.99 },
-  { id: 6, name: "Box Truck 20'", category: "Truck", size: "Extra Large", capacity: "2x10x20", price: 199.99 },
+  { id: 1, name: "Box Trailer",   category: "Trailer", size: "Small",       capacity: "2x10x8",  price: 79.99 },
+  { id: 2, name: "Pickup Truck",  category: "Truck",   size: "Small",       capacity: "2x10x8",  price: 99.99 },
+  { id: 3, name: "Van",           category: "Van",     size: "Medium",      capacity: "2x10x8",  price: 109.99 },
+  { id: 4, name: "Box Truck 10'", category: "Truck",   size: "Medium",      capacity: "2x10x10", price: 139.99 },
+  { id: 5, name: "Box Truck 15'", category: "Truck",   size: "Large",       capacity: "2x10x15", price: 159.99 },
+  { id: 6, name: "Box Truck 20'", category: "Truck",   size: "Extra Large", capacity: "2x10x20", price: 199.99 },
 ];
 
 // Fake bookings: type id -> [[start, end], ...] (inclusive)
@@ -51,9 +67,40 @@ async function fetchVehicles(type, date) {
       available: !(MOCK_BOOKED[t.id] || []).some(([s, e]) => date >= s && date <= e),
     }));
   }
-  const res = await fetch(buildUrl(type, date));
-  if (!res.ok) throw new Error("Server returned " + res.status);
-  return res.json();
+
+  // Real backend: it only returns raw table rows, so we work out availability here.
+  // A reservation covers the chosen day if pickup_date <= date <= return_date.
+  const [types, units, statuses, bookings] = await Promise.all([
+    queryTable("VehicleType"),
+    queryTable("VehicleInventory"),
+    queryTable("VehicleStatus"),
+    queryTable("ReservationHistory", {
+      pickup_date: { max: date },
+      return_date: { min: date },
+    }),
+  ]);
+
+  const availableStatus = statuses.find(s => s.name === "Available");
+  const bookedUnitIds = new Set(bookings.map(b => b.vehicle_id));
+  const matchesCategory = CATEGORY_MATCH[type];
+
+  return types
+    .filter(t => matchesCategory && matchesCategory(t.name))
+    .sort((a, b) => a.size - b.size || a.name.localeCompare(b.name))
+    .map(t => ({
+      id: t.id,
+      name: t.name,
+      size: SIZE_LABELS[t.size] || "Unknown size",
+      capacity: t.capacity,
+      price: t.price,
+      photoUrl: null,   // no photo column in the database yet
+      // available = at least one unit of this type is "Available" and not booked that day
+      available: !!availableStatus && units.some(u =>
+        u.type_id === t.id &&
+        u.status === availableStatus.id &&
+        !bookedUnitIds.has(u.id)
+      ),
+    }));
 }
 
 // ===== Helpers =====
@@ -93,11 +140,11 @@ function cardHTML(v) {
     : '[Vehicle photo]';
   return (
     '<div class="card">' +
-    '<div class="photo-box" style="padding:0;overflow:hidden;">' + photo + '</div>' +
-    '<div class="card-head"><span class="card-name">' + esc(v.name) + '</span>' + pill + '</div>' +
-    '<div class="card-meta"><span>' + esc(v.size) + ' · ' + esc(v.capacity) +
-    '</span><span>' + esc(v.price) + '</span></div>' +
-    button +
+      '<div class="photo-box" style="padding:0;overflow:hidden;">' + photo + '</div>' +
+      '<div class="card-head"><span class="card-name">' + esc(v.name) + '</span>' + pill + '</div>' +
+      '<div class="card-meta"><span>' + esc(v.size) + ' · ' + esc(v.capacity) +
+        '</span><span>' + esc(v.price) + '</span></div>' +
+      button +
     '</div>'
   );
 }
@@ -109,7 +156,7 @@ async function applyFilters() {
   const type = document.getElementById("type").value;
   const date = document.getElementById("pickup").value;
   const grid = document.getElementById("cards");
-  const btn = document.getElementById("searchBtn");
+  const btn  = document.getElementById("searchBtn");
 
   if (!type) { grid.innerHTML = ""; return showError("Please choose a vehicle type."); }
   if (!date) { grid.innerHTML = ""; return showError("Please choose a pickup date."); }
@@ -142,7 +189,7 @@ async function applyFilters() {
 }
 
 // ===== Modal =====
-function openModal() { document.getElementById("modal").classList.add("open"); }
+function openModal()  { document.getElementById("modal").classList.add("open"); }
 function closeModal() { document.getElementById("modal").classList.remove("open"); }
 
 document.addEventListener("click", function (e) {
