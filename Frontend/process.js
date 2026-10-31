@@ -3,9 +3,11 @@ const SEARCH_URL = "http://localhost:8080/mehaul/search";
 
 // GUESS: adjust the param names once you know what the backend expects
 function buildUrl(type, date) {
-  return SEARCH_URL + "?type=" + encodeURIComponent(type) + "&date=" + encodeURIComponent(date);
+  return SEARCH_URL + "?type=" + encodeURIComponent(type) +
+    "&date=" + encodeURIComponent(date);
 }
 
+// GUESS: map whatever the backend returns into the shape cardHTML uses.
 // Change the right-hand side field names to match the real response.
 function normalize(row) {
   return {
@@ -13,10 +15,45 @@ function normalize(row) {
     name: row.name,
     size: row.size,
     capacity: row.capacity,
-    price: row.price,
+    price: "$" + Number(row.price).toFixed(2) + " / day",
     photoUrl: row.photoUrl,
-    available: row.available,
+    available: row.available === true || row.available === 1,
   };
+}
+
+// ===== Mock data (so you can work without the backend) =====
+// Set to false once the backend is running and reachable.
+const USE_MOCK = false;
+
+// Mirrors the real VehicleType seed data. "category" is the dropdown value.
+const MOCK_TYPES = [
+  { id: 1, name: "Box Trailer", category: "Trailer", size: "Small", capacity: "2x10x8", price: 79.99 },
+  { id: 2, name: "Pickup Truck", category: "Truck", size: "Small", capacity: "2x10x8", price: 99.99 },
+  { id: 3, name: "Van", category: "Van", size: "Medium", capacity: "2x10x8", price: 109.99 },
+  { id: 4, name: "Box Truck 10'", category: "Truck", size: "Medium", capacity: "2x10x10", price: 139.99 },
+  { id: 5, name: "Box Truck 15'", category: "Truck", size: "Large", capacity: "2x10x15", price: 159.99 },
+  { id: 6, name: "Box Truck 20'", category: "Truck", size: "Extra Large", capacity: "2x10x20", price: 199.99 },
+];
+
+// Fake bookings: type id -> [[start, end], ...] (inclusive)
+const MOCK_BOOKED = {
+  2: [["2026-11-02", "2026-11-05"]],
+  3: [["2026-11-10", "2026-11-12"]],
+  5: [["2026-11-01", "2026-11-30"]],
+};
+
+async function fetchVehicles(type, date) {
+  if (USE_MOCK) {
+    await new Promise(r => setTimeout(r, 400));   // pretend the network is slow
+    return MOCK_TYPES.filter(t => t.category === type).map(t => ({
+      id: t.id, name: t.name, size: t.size, capacity: t.capacity,
+      price: t.price, photoUrl: null,
+      available: !(MOCK_BOOKED[t.id] || []).some(([s, e]) => date >= s && date <= e),
+    }));
+  }
+  const res = await fetch(buildUrl(type, date));
+  if (!res.ok) throw new Error("Server returned " + res.status);
+  return res.json();
 }
 
 // ===== Helpers =====
@@ -85,9 +122,7 @@ async function applyFilters() {
   grid.innerHTML = '<p class="empty">Loading vehicles...</p>';
 
   try {
-    const res = await fetch(buildUrl(type, date));
-    if (!res.ok) throw new Error("Server returned " + res.status);
-    const vehicles = (await res.json()).map(normalize);
+    const vehicles = (await fetchVehicles(type, date)).map(normalize);
     if (myId !== searchId) return;   // a newer search replaced this one
 
     grid.innerHTML = vehicles.length
