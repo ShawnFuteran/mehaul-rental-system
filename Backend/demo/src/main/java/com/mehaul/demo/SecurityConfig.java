@@ -6,17 +6,32 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Security rules for the MeHAUL backend
+ * 
+ * Spring Security checks every incoming request against these rules
+ * before it reaches the methods in mehaul.java
+ */
 @Configuration
 public class SecurityConfig {
 
-    @Bean
+    /**
+     * Defines which requests are allowed and how they are checked
+     * 
+     * /mehaul/search is open to everyone (no login needed) so the website can search.
+     * Every other URL requires the user to be logged in.
+     * @param http
+     * @return
+     * @throws Exception
+     */
+    @Bean // Spring uses the object this method returns as the app's security setup
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .cors(Customizer.withDefaults())       // use the @CrossOrigin settings
-            .csrf(csrf -> csrf.disable())          // so later POSTs (reserve) work from the page
+            .cors(Customizer.withDefaults()) // use the @CrossOrigin settings
+            .csrf(csrf -> csrf.disable()) // so later POSTs (reserve) work from the page
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/mehaul/search").permitAll()
-                .anyRequest().authenticated());
+                .requestMatchers("/mehaul/search").permitAll() // search: no login required
+                .anyRequest().authenticated()); //everything else: login required
         return http.build();
     }
 }
