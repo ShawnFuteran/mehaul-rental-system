@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>View Vehicle — Truck & Trailer Rental</title>
+    <link rel="stylesheet" href="../common/app.css" />
+    <style>
+      /* ViewVehicle-only styles; shared ones come from ../common/app.css */
+      .back-link {
+        color: #004aad;
+        font-size: 16px;
+      }
+      .vehicle-head {
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        margin: 16px 0 14px;
+      }
+      .vehicle-head h1 {
+        margin: 0;
+      }
+      .vehicle-head .pill {
+        font-size: 16px;
+        padding: 8px 36px;
+        border-width: 3px;
+      }
+
+      .view-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        align-items: start;
+      }
+
+      /* Left column */
+      .big-photo {
+        background: #d9d9d9;
+        border: 2px dashed var(--ink);
+        border-radius: 28px;
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink);
+        font-size: 16px;
+        margin-bottom: 14px;
+      }
+      .panel {
+        border: 3px solid var(--ink);
+        border-radius: 28px;
+        padding: 22px 26px;
+      }
+      .panel h2 {
+        font-size: 20px;
+        margin: 0 0 14px;
+      }
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 8px 0;
+      }
+
+      /* Right column */
+      .reserve-panel h2 {
+        margin-bottom: 18px;
+      }
+      .date-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .reserve-panel .field {
+        margin-bottom: 20px;
+      }
+      .reserve-panel .field label {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .reserve-panel .field input,
+      .reserve-panel .field select {
+        border-width: 3px;
+        font-size: 16px;
+      }
+      .cost-panel {
+        border: 3px solid var(--ink);
+        border-radius: 28px;
+        padding: 18px 26px;
+        margin-bottom: 22px;
+      }
+      .cost-panel h3 {
+        font-size: 18px;
+        margin: 0 0 10px;
+      }
+      .cost-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 6px 0;
+      }
+      .cost-total {
+        border-top: 3px solid var(--ink);
+        margin-top: 6px;
+        padding-top: 10px;
+        font-weight: 700;
+      }
+      .reserve-buttons {
+        display: flex;
+        gap: 28px;
+      }
+      .reserve-buttons .btn {
+        margin-top: 0;
+        font-size: 20px;
+        border-radius: 12px;
+      }
+      .reserve-buttons .btn-primary {
+        flex: 3;
+      }
+      .reserve-buttons .btn-outline {
+        flex: 2;
+      }
+      .reserve-panel .error {
+        margin: 0 0 12px;
+      }
+
+      @media (max-width: 860px) {
+        .view-layout {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+        .vehicle-head {
+          gap: 16px;
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <a href="../BrowseVehicles/BrowseVehicles.html" class="back-link">Back to Browse Vehicles</a>
+
+      <!-- JS fills the name and the Available / Unavailable pill -->
+      <div class="vehicle-head">
+        <h1 id="vehicleName">[Vehicle name]</h1>
+        <span class="pill pill-solid" id="statusPill">Available</span>
+      </div>
+
+      <div class="view-layout">
+        <!-- ===== Left: photo + details ===== -->
+        <div>
+          <div class="big-photo" id="photo">[Large vehicle photo]</div>
+
+          <div class="panel">
+            <h2>Vehicle details</h2>
+            <div class="detail-row"><span>Type</span><span id="detailType"></span></div>
+            <div class="detail-row"><span>Size</span><span id="detailSize"></span></div>
+            <div class="detail-row"><span>Capacity</span><span id="detailCapacity"></span></div>
+            <div class="detail-row"><span>Requirements</span><span id="detailRequirements"></span></div>
+          </div>
+        </div>
+
+        <!-- ===== Right: reservation form ===== -->
+        <div class="panel reserve-panel">
+          <h2>Reserve this vehicle</h2>
+
+          <div class="date-row">
+            <div class="field">
+              <label for="pickup">Pickup Date</label>
+              <input type="date" id="pickup" />
+            </div>
+            <div class="field">
+              <label for="return">Return Date</label>
+              <input type="date" id="return" />
+            </div>
+          </div>
+
+          <!-- values match ReservationHistory.rental_reason: 1=moving, 2=working, 3=other -->
+          <div class="field">
+            <label for="reason">Select a reason for use of Vehicle</label>
+            <select id="reason">
+              <option value="" disabled selected>Select a reason</option>
+              <option value="1">Moving</option>
+              <option value="2">Working</option>
+              <option value="3">Other</option>
+            </select>
+          </div>
+
+          <div class="cost-panel">
+            <h3>Cost Breakdown</h3>
+            <div class="cost-row"><span>Base Rental</span><span id="costBase"></span></div>
+            <div class="cost-row"><span>Service Fee</span><span id="costService"></span></div>
+            <div class="cost-row"><span>Cleaning and maintenance fees</span><span id="costMaintenance"></span></div>
+            <div class="cost-row cost-total"><span>Estimated Total</span><span id="costTotal"></span></div>
+          </div>
+
+          <!-- Error message goes HERE: above the buttons -->
+          <p class="error" id="error" hidden></p>
+
+          <div class="reserve-buttons">
+            <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+            <button type="button" class="btn btn-primary" id="confirmBtn">Confirm reservation</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Hidden popup -->
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <div class="icon">🚧</div>
+        <h2>Under Development</h2>
+        <p>This feature isn't ready yet — check back soon!</p>
+        <button type="button" id="modalClose">Got it</button>
+      </div>
+    </div>
+
+    <script src="../common/app.js"></script>
+    <script src="ViewVehicle.js"></script>
+  </body>
+</html>

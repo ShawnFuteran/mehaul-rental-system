@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log in — Truck & Trailer Rental</title>
+    <link rel="stylesheet" href="../common/app.css" />
+    <style>
+      /* CreateAccount-only styles; shared ones come from ../common/app.css */
+      .login-card {
+        max-width: 480px;
+        margin: 24px auto 0;
+        background: #d9d9d9;
+        border-radius: 28px;
+        padding: 28px 28px 32px;
+      }
+      .login-card h1 {
+        font-size: 44px;
+        margin: 0 0 36px;
+      }
+      .login-card .field {
+        margin-bottom: 18px;
+      }
+      .login-card .field label {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .login-card .field input {
+        border-width: 3px;
+        padding: 16px 12px;
+        font-size: 16px;
+      }
+      .login-btn {
+        display: block;
+        margin: 26px auto 0;
+        width: 190px;
+        background: #004aad;
+        color: var(--ink);
+        border: none;
+        border-radius: 10px;
+        padding: 14px;
+        font-size: 20px;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .login-btn:hover {
+        background: #003d8f;
+      }
+      .login-links {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 36px;
+      }
+      .login-links a {
+        color: #004aad;
+        font-size: 16px;
+      }
+      .login-card .error {
+        margin: 0 0 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="login-card">
+        <h1>Create Account</h1>
+
+        <div class="field">
+          <label for="email">First Name</label>
+          <input type="text" id="first_name"/>
+        </div>
+        <div class="field">
+          <label for="email">Last Name</label>
+          <input type="text" id="last_name"/>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="text" id="email" placeholder="name@example.com"/>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Password"/>
+        </div>
+        <div class="field">
+          <label for="password">Password (Check)</label>
+          <input type="password" id="password_check" placeholder="Type your new password again"/>
+        </div>
+
+        <!-- Error message goes HERE: above the button -->
+        <p class="error" id="error" hidden></p>
+
+        <button type="button" class="login-btn" id="createBtn">Create Account</button>
+      </div>
+    </main>
+
+    <!-- Hidden popup -->
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <div class="icon">🚧</div>
+        <h2>Under Development</h2>
+        <p>This feature isn't ready yet — check back soon!</p>
+        <button type="button" id="modalClose">Got it</button>
+      </div>
+    </div>
+
+    <script src="../common/app.js"></script>
+    <script src="CreateAccount.js"></script>
+  </body>
+</html>
