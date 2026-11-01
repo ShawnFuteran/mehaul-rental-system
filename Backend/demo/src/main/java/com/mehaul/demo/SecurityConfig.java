@@ -10,7 +10,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Security rules for the MeHAUL backend
  * 
  * Spring Security checks every incoming request against these rules
- * before it reaches the methods in mehaul.java
+ * before it reaches core/ScreenRouter.java
  */
 @Configuration
 public class SecurityConfig {
@@ -18,7 +18,7 @@ public class SecurityConfig {
     /**
      * Defines which requests are allowed and how they are checked
      * 
-     * /mehaul/search is open to everyone (no login needed) so the website can search.
+     * /api/** (every screen action) is open to everyone (no login needed) for now.
      * Every other URL requires the user to be logged in.
      * @param http
      * @return
@@ -30,7 +30,7 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults()) // use the @CrossOrigin settings
             .csrf(csrf -> csrf.disable()) // so later POSTs (reserve) work from the page
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/mehaul/search").permitAll() // search: no login required
+                .requestMatchers("/api/**", "/error").permitAll() // screen actions + error messages: no login required
                 .anyRequest().authenticated()); //everything else: login required
         return http.build();
     }
