@@ -64,7 +64,7 @@ public class ViewVehicle extends Screen {
         Map<String, Object> vehicle = queryOne(sql, type_id);   // one row or null
 
         if (vehicle == null) {
-            throw badRequest("No vehicles of this type are available");
+            return Map.of("id", -1);
         }
 
         Number new_id = insertRow("ReservationHistory", Map.of( // inserts row into ReservationHistory.sql
@@ -74,6 +74,10 @@ public class ViewVehicle extends Screen {
             "pickup_date",   pickup_date,
             "return_date",   return_date,
             "rental_reason", reason
+        ));
+
+        updateRow("VehicleInventory", vehicle.get("id"), Map.of(
+            "status", 2
         ));
 
         return Map.of("id", new_id);
