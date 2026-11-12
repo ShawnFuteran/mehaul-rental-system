@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vehicle Order History — MeHaul</title>
+    <link rel="stylesheet" href="../common/app.css" />
+  </head>
+  <body>
+    <main class="container">
+      <div class="header-row">
+        <div>
+          <h1 id="pageTitle">Vehicle Order History</h1>
+          <p class="page-subtitle">View your purchased cars, vans, trucks, and trailers, order invoices, and delivery status.</p>
+        </div>
+      </div>
+
+      <p class="error" id="error" hidden></p>
+
+      <div id="content" hidden>
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="tabs">
+          <button type="button" id="tabAll" class="tab active">All Orders</button>
+          <button type="button" id="tabProcessing" class="tab">In Progress</button>
+          <button type="button" id="tabDelivered" class="tab">Delivered / Completed</button>
+        </div>
+
+        <div id="rows"></div>
+      </div>
+    </main>
+
+    <script src="../common/app.js"></script>
+    <script src="VehicleOrderHistory.js"></script>
+  </body>
+</html>

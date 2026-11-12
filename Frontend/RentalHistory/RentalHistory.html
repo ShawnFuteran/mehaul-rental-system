@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Rental History — Truck &amp; Trailer Rental</title>
+    <link rel="stylesheet" href="../common/app.css" />
+  </head>
+  <body>
+    <main class="container">
+      <div class="header-row">
+        <div>
+          <h1 id="pageTitle">My Rental History</h1>
+          <p class="page-subtitle" id="pageSubtitle">Track your active reservations, pickup schedules, and past rental receipts.</p>
+        </div>
+      </div>
+
+      <p class="error" id="error" hidden></p>
+
+      <div id="content" hidden>
+        <!-- Summary Metrics Bar -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Filter Tabs -->
+        <div class="tabs">
+          <button type="button" id="tabActive" class="tab active">Active &amp; Upcoming</button>
+          <button type="button" id="tabPast" class="tab">Past Rentals</button>
+        </div>
+
+        <!-- Rental Cards -->
+        <div id="rows"></div>
+      </div>
+    </main>
+
+    <script src="../common/app.js"></script>
+    <script src="RentalHistory.js"></script>
+  </body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Browse Vehicles — Truck & Trailer Rental</title>
+    <link rel="stylesheet" href="../common/app.css" />
+  </head>
+  <body>
+    <main class="page">
+      <h1>Browse Vehicles</h1>
+
+      <div class="search-bar">
+        <div class="field">
+          <label for="type">Vehicle Type</label>
+          <select id="type">
+            <option value="Any" selected>Any</option>
+            <option value="Truck">Truck</option>
+            <option value="Van">Van</option>
+            <option value="Trailer">Trailer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pickup">Pickup Date</label>
+          <input type="date" id="pickup" />
+        </div>
+        <button type="button" class="search-btn" id="searchBtn">Search</button>
+      </div>
+
+      <!-- Error message goes HERE: between the search bar and the cards -->
+      <p class="error" id="error" hidden></p>
+
+      <!-- JS fills this -->
+      <div class="cards" id="cards"></div>
+    </main>
+
+    <!-- Hidden popup -->
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <div class="icon">🚧</div>
+        <h2>Under Development</h2>
+        <p>This feature isn't ready yet — check back soon!</p>
+        <button type="button" id="modalClose">Got it</button>
+      </div>
+    </div>
+
+    <script src="../common/app.js"></script>
+    <script src="BrowseVehicles.js"></script>
+  </body>
+</html>
