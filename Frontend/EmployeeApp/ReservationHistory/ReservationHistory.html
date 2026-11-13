@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reservation History — Employee</title>
+    <link rel="stylesheet" href="../../common/app.css" />
+    <style>
+      .page {
+        max-width: 1400px;
+        padding: 16px 16px 40px;
+        font-size: 13px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 10px;
+      }
+      .error {
+        margin: 0 0 8px;
+      }
+
+      .rh-layout {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 12px;
+        align-items: start;
+      }
+      .box {
+        border: 1px solid var(--ink);
+        border-radius: 6px;
+      }
+      .box-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f3f4f6;
+        border-bottom: 1px solid var(--ink);
+        padding: 4px 8px;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .box-head .count {
+        font-weight: 400;
+        text-transform: none;
+        color: var(--muted);
+      }
+      .detail {
+        position: sticky;
+        top: 12px;
+      }
+      .detail table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .detail th,
+      .detail td {
+        text-align: left;
+        padding: 3px 8px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: top;
+      }
+      .detail th {
+        width: 45%;
+        color: var(--muted);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .detail td {
+        font-family: ui-monospace, Consolas, monospace;
+        word-break: break-word;
+      }
+      .detail .section th {
+        background: #fafafa;
+        color: var(--ink);
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+      .detail-empty {
+        padding: 16px 8px;
+        color: var(--muted);
+      }
+      .detail-actions {
+        display: flex;
+        gap: 6px;
+        padding: 6px 8px;
+      }
+      .detail-actions .btn {
+        padding: 4px;
+        font-size: 12px;
+        border-width: 1px;
+        border-radius: 4px;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px 8px;
+        padding: 8px;
+      }
+      .filters .field label {
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 2px;
+        color: var(--muted);
+      }
+      .filters .field input,
+      .filters .field select {
+        border: 1px solid var(--ink);
+        border-radius: 4px;
+        padding: 4px 6px;
+        font-size: 13px;
+      }
+      .filter-btns {
+        display: flex;
+        gap: 6px;
+        align-items: end;
+      }
+      .filter-btns button {
+        flex: 1;
+        padding: 5px 8px;
+        font-size: 12px;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .filter-btns .search-btn {
+        padding: 5px 8px;
+      }
+      .filter-btns .clear-btn {
+        background: #fff;
+        border: 1px solid var(--ink);
+      }
+      .right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .results-wrap {
+        max-height: calc(100vh - 240px);
+        overflow: auto;
+      }
+      .results {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+      }
+      .results th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        border-bottom: 1px solid var(--ink);
+        text-align: left;
+        padding: 3px 6px;
+        font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 11px;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+      }
+      .results th:hover {
+        background: #f3f4f6;
+      }
+      .results td {
+        padding: 2px 6px;
+        border-bottom: 1px solid #eee;
+        white-space: nowrap;
+      }
+      .results tbody tr {
+        cursor: pointer;
+      }
+      .results tbody tr:nth-child(even) {
+        background: #fafafa;
+      }
+      .results tbody tr:hover {
+        background: #eef2ff;
+      }
+      .results tbody tr.selected {
+        background: var(--accent);
+        color: #fff;
+      }
+      .results .num {
+        text-align: right;
+      }
+      .results .empty {
+        padding: 16px;
+        font-family: inherit;
+      }
+      .tag {
+        display: inline-block;
+        padding: 0 5px;
+        border: 1px solid currentColor;
+        border-radius: 3px;
+        font-size: 11px;
+      }
+      .tag-upcoming { color: #1d4ed8; }
+      .tag-active   { color: #047857; }
+      .tag-past     { color: #6b7280; }
+      tr.selected .tag { color: #fff; }
+
+      @media (max-width: 900px) {
+        .rh-layout {
+          grid-template-columns: 1fr;
+        }
+        .right-col { order: -1; }
+        .detail { position: static; }
+        .filters { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <h1>Reservation History</h1>
+
+      <p class="error" id="error" hidden></p>
+
+      <div class="rh-layout">
+        <section class="box detail">
+          <div class="box-head"><span>Reservation Detail</span><span class="count" id="detailIndex"></span></div>
+          <div id="detail">
+            <p class="detail-empty">Select a reservation to see its details.</p>
+          </div>
+        </section>
+
+        <div class="right-col">
+          <section class="box">
+            <div class="box-head"><span>Filters</span></div>
+            <div class="filters">
+              <div class="field">
+                <label for="fText">Search (any field)</label>
+                <input type="text" id="fText" placeholder="e.g. 12, moving" />
+              </div>
+              <div class="field">
+                <label for="fVehicle">Vehicle ID</label>
+                <input type="number" id="fVehicle" min="0" />
+              </div>
+              <div class="field">
+                <label for="fUser">User ID</label>
+                <input type="number" id="fUser" min="0" />
+              </div>
+              <div class="field">
+                <label for="fReason">Reason</label>
+                <select id="fReason">
+                  <option value="">Any</option>
+                  <option value="1">Moving</option>
+                  <option value="2">Working</option>
+                  <option value="3">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fStatus">Status</label>
+                <select id="fStatus">
+                  <option value="">Any</option>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="active">Active</option>
+                  <option value="past">Past</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fFrom">Pickup from</label>
+                <input type="date" id="fFrom" />
+              </div>
+              <div class="field">
+                <label for="fTo">Pickup to</label>
+                <input type="date" id="fTo" />
+              </div>
+              <div class="filter-btns">
+                <button type="button" class="clear-btn" id="clearBtn">Clear</button>
+                <button type="button" class="search-btn" id="reloadBtn">Reload</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="box">
+            <div class="box-head"><span>Results</span><span class="count" id="resultCount"></span></div>
+            <div class="results-wrap">
+              <table class="results">
+                <thead>
+                  <tr>
+                    <th data-sort="vehicle_id">Vehicle</th>
+                    <th data-sort="user_id">User</th>
+                    <th data-sort="pickup_date">Pickup</th>
+                    <th data-sort="return_date">Return</th>
+                    <th data-sort="days" class="num">Days</th>
+                    <th data-sort="status">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="results"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <div class="icon">🚧</div>
+        <h2>Under Development</h2>
+        <p>This feature isn't ready yet — check back soon!</p>
+        <button type="button" id="modalClose">Got it</button>
+      </div>
+    </div>
+
+    <script src="../../common/app.js"></script>
+    <script src="ReservationHistory.js"></script>
+  </body>
+</html>
