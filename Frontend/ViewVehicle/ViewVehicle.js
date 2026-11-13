@@ -62,7 +62,11 @@ async function reserve() {
       reason: reason
     });
 
-    showError("Succesfully reserved Vehicle #" + result.id);
+    if(result.id === -1){
+      showError("No vehicles of this type are available");
+    } else {
+      showError("Succesfully reserved Vehicle Reservation #" + result.id);
+    }
   } catch (err) {
     console.error(err);
     showError(err.message);   // e.g. "ViewVehicle.insert: No vehicles of this type are available"

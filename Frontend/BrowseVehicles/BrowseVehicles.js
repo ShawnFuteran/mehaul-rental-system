@@ -11,7 +11,7 @@ function cardHTML(v) {
     pill = '<span class="pill pill-solid">Available</span>';
     button = '<button type="button" class="btn btn-primary" data-view data-id="' + esc(v.id) + '">View and Reserve</button>';
   } else {
-    pill = '<span class="pill pill-dashed">Unavailable on this day</span>';
+    pill = '<span class="pill pill-dashed">Unavailable</span>';
     button = '<button type="button" class="btn btn-disabled" disabled>Unavailable</button>';
   }
   const price = "$" + Number(v.price).toFixed(2) + " / day";
