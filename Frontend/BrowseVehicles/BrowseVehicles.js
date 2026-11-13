@@ -69,7 +69,7 @@ async function search() {
 document.getElementById("cards").addEventListener("click", function (e) {
   if (!e.target.matches("[data-view]")) return;
   const date = document.getElementById("pickup").value;
-  window.location.href = "../ViewVehicle/ViewVehicle.html?type_id=" + e.target.dataset.id;
+  window.location.href = "../ViewVehicle/ViewVehicle.html?type_id=" + e.target.dataset.id + "&date=" + date;
 });
 
 document.getElementById("pickup").min = todayString();   // greys out past dates in the picker
