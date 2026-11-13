@@ -41,17 +41,22 @@ public class BrowseVehicles extends Screen {
                 VehicleType.name,
                 VehicleType.size,
                 VehicleType.capacity,
-                VehicleType.price
+                VehicleType.price,
+                (SELECT COUNT(*) FROM VehicleInventory
+                JOIN VehicleStatus ON VehicleStatus.id = VehicleInventory.status
+                WHERE VehicleInventory.type_id = VehicleType.id AND VehicleStatus.name = 'Available'
+                AND NOT EXISTS (SELECT 1 FROM ReservationHistory WHERE ReservationHistory.vehicle_id = VehicleInventory.id
+                AND ReservationHistory.pickup_date <= ? AND ReservationHistory.return_date >= ?)) AS available_count
             FROM VehicleType
             WHERE VehicleType.name LIKE ?
             ORDER BY VehicleType.size, VehicleType.name
             """;
-        List<Map<String, Object>> rows = query(sql, type_name_pattern); // one value per ? in the SQL, in order. (VehicleType.name LIKE type_name)
+        List<Map<String, Object>> rows = query(sql, date, date, type_name_pattern); // one value per ? in the SQL, in order. (VehicleType.name LIKE type_name)
 
         // Turn database values into what the cards show
         for (Map<String, Object> row : rows) {
             row.put("size", SIZE_LABELS.getOrDefault(((Number) row.get("size")).intValue(), "Unknown size"));
-            row.put("available", true); // tempaory, we dont really have all the info for availability yet
+            row.put("available", ((Number) row.remove("available_count")).intValue() > 0); // tempaory, we dont really have all the info for availability yet
         }
         return rows;
     }

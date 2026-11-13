@@ -63,6 +63,7 @@ public class ViewVehicle extends Screen {
             """;
         Map<String, Object> vehicle = queryOne(sql, type_id);   // one row or null
 
+        
         if (vehicle == null) {
             return Map.of("id", -1);
         }
@@ -76,6 +77,7 @@ public class ViewVehicle extends Screen {
             "rental_reason", reason
         ));
 
+        // updates the database to say a vehicle is not longer available
         updateRow("VehicleInventory", vehicle.get("id"), Map.of(
             "status", 2
         ));
