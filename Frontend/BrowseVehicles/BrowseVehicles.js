@@ -15,9 +15,13 @@ function cardHTML(v) {
     button = '<button type="button" class="btn btn-disabled" disabled>Unavailable</button>';
   }
   const price = "$" + Number(v.price).toFixed(2) + " / day";
+  const photoSrc = "../Assets/" + encodeURIComponent(v.id) + ".png";
   return (
     '<div class="card">' +
-      '<div class="photo-box">[Vehicle photo]</div>' +
+      '<div class="photo-box">' + 
+        '<img src ="' + photoSrc + '" alt="' + esc(v.name) + '" ' + 
+        'onerror="this.replaceWith(document.createTextNode(\'[No photo]\'))">' + 
+      '</div>' +
       '<div class="card-head"><span class="card-name">' + esc(v.name) + '</span>' + pill + '</div>' +
       '<div class="card-meta"><span>' + esc(v.size) + ' · ' + esc(v.capacity) +
         '</span><span>' + esc(price) + '</span></div>' +
