@@ -1,6 +1,5 @@
 package com.mehaul.demo.screens;
 
-import java.util.*;
 import org.springframework.stereotype.Component;
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;

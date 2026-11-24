@@ -59,9 +59,12 @@ public class ViewVehicle extends Screen {
                 VehicleInventory.id
             FROM VehicleInventory
             WHERE VehicleInventory.type_id=? AND VehicleInventory.status=1
+            AND NOT EXISTS (SELECT 1 FROM ReservationHistory
+                WHERE ReservationHistory.vehicle_id = VehicleInventory.id
+                AND ReservationHistory.pickup_date <= ? AND ReservationHistory.return_date >= ?)
             LIMIT 1
             """;
-        Map<String, Object> vehicle = queryOne(sql, type_id);   // one row or null
+        Map<String, Object> vehicle = queryOne(sql, type_id, return_date, pickup_date);   // one row or null
 
         
         if (vehicle == null) {
@@ -77,10 +80,10 @@ public class ViewVehicle extends Screen {
             "rental_reason", reason
         ));
 
-        // updates the database to say a vehicle is not longer available
-        updateRow("VehicleInventory", vehicle.get("id"), Map.of(
-            "status", 2
-        ));
+        // // updates the database to say a vehicle is not longer available
+        // updateRow("VehicleInventory", vehicle.get("id"), Map.of(
+        //     "status", 2
+        // ));
 
         return Map.of("id", new_id);
     }

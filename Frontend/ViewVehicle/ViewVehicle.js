@@ -42,8 +42,8 @@ async function reserve() {
   const return_date = document.getElementById("return").value;
   const reason = document.getElementById("reason").value;
 
-  if (!pickup) { return showError("Please choose a pickup date."); }
-  if (pickup < todayString()) { return showError("Pickup date can't be in the past."); }
+  if (!pickup_date) { return showError("Please choose a pickup date."); }
+  if (pickup_date < todayString()) { return showError("Pickup date can't be in the past."); }
 
   if (!user) { return showError("Could not find logged in user id."); }
 
@@ -74,10 +74,11 @@ async function reserve() {
 }
 
 // ===== Start =====
-document.getElementById("pickup").min = todayString();   // greys out past dates in the picker
+const startDate = new URLSearchParams(window.location.search).get("date") || todayString();
+document.getElementById("pickup").value = startDate;   // greys out past dates in the picker
 document.getElementById("pickup").value = todayString();   // default to today
 
-document.getElementById("return").min = todayString();   // greys out past dates in the picker
+document.getElementById("return").value = startDate;   // greys out past dates in the picker
 document.getElementById("return").value = todayString();   // default to today
 
 document.getElementById("cancelBtn").addEventListener("click", cancel);

@@ -1,3 +1,12 @@
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE MaintenanceHistory;
+TRUNCATE TABLE ReservationHistory;
+TRUNCATE TABLE VehicleInventory;
+TRUNCATE TABLE Location;
+TRUNCATE TABLE VehicleStatus;
+TRUNCATE TABLE VehicleType;
+SET FOREIGN_KEY_CHECKS = 1;
+
 INSERT INTO VehicleType (name, description, size, capacity, requirements, price, service_fee, maintenance_fee) VALUES
     ('Box Trailer', 'Reliable solid trailer with good space', 1, '2x10x8', 'Driver''s License - Hitch', 79.99, 3.99, 8.99),
     ('Pickup Truck', 'Easier to drive, good for small jobs', 1, '2x10x8', 'Driver''s License', 99.99, 5.99, 12.99),
