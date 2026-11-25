@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Account Settings — Truck & Trailer Rental</title>
+    <link rel="stylesheet" href="../common/app.css" />
+    <style>
+      /* AccountSettings-only styles; shared ones come from ../common/app.css */
+      .back-link { color: #004aad; font-size: 16px; }
+      .settings { max-width: 640px; }
+      .panel {
+        border: 3px solid var(--ink);
+        border-radius: 28px;
+        padding: 24px 28px;
+        margin-bottom: 24px;
+      }
+      .panel h2 { font-size: 20px; margin: 0 0 4px; }
+      .panel .hint { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .settings .field { margin-bottom: 18px; }
+      .member { color: var(--muted); margin: -12px 0 22px; }
+      .success { color: #1a7f37; font-weight: 600; margin: 0 0 16px; }
+      .settings .error { margin: 0 0 16px; }
+      .actions { display: flex; gap: 16px; }
+      .actions .btn { margin-top: 0; }
+      .actions .btn-primary { flex: 2; }
+      .actions .btn-outline { flex: 1; }
+      @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main class="page settings">
+      <a href="../BrowseVehicles/BrowseVehicles.html" class="back-link">Back to Browse Vehicles</a>
+      <h1>Account Settings</h1>
+      <p class="member" id="member"></p>
+
+      <form id="form" novalidate>
+        <div class="panel">
+          <h2>Profile</h2>
+          <p class="hint">Your name and the email you log in with.</p>
+          <div class="two">
+            <div class="field">
+              <label for="first_name">First name</label>
+              <input type="text" id="first_name" maxlength="100" autocomplete="given-name" />
+            </div>
+            <div class="field">
+              <label for="last_name">Last name</label>
+              <input type="text" id="last_name" maxlength="100" autocomplete="family-name" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" maxlength="100" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Change password</h2>
+          <p class="hint">Leave these blank to keep your current password.</p>
+          <div class="two">
+            <div class="field">
+              <label for="new_password">New password</label>
+              <input type="password" id="new_password" autocomplete="new-password" />
+            </div>
+            <div class="field">
+              <label for="confirm_password">Confirm new password</label>
+              <input type="password" id="confirm_password" autocomplete="new-password" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Confirm it's you</h2>
+          <p class="hint">Enter your current password to save any changes.</p>
+          <div class="field">
+            <label for="current_password">Current password</label>
+            <input type="password" id="current_password" autocomplete="current-password" />
+          </div>
+
+          <!-- Messages go HERE: above the buttons -->
+          <p class="error" id="error" hidden></p>
+          <p class="success" id="success" hidden></p>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="saveBtn">Save changes</button>
+            <button type="button" class="btn btn-outline" id="logoutBtn">Log out</button>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <!-- Hidden popup (shared markup, same as the other screens) -->
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <div class="icon">🚧</div>
+        <h2>Under Development</h2>
+        <p>This feature isn't ready yet — check back soon!</p>
+        <button type="button" id="modalClose">Got it</button>
+      </div>
+    </div>
+
+    <script src="../common/app.js"></script>
+    <script src="AccountSettings.js"></script>
+  </body>
+</html>

@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maintenance History — Employee</title>
+    <link rel="stylesheet" href="../../Frontend/common/app.css" />
+    <style>
+      .page {
+        max-width: 1400px;
+        padding: 16px 16px 40px;
+        font-size: 13px;
+      }
+      .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0 0 10px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      .new-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+        border-radius: 4px;
+      }
+      .error {
+        margin: 0 0 8px;
+      }
+      .notice {
+        margin: 0 0 8px;
+        color: #047857;
+        font-weight: 600;
+      }
+
+      .mh-layout {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 12px;
+        align-items: start;
+      }
+      .mh-layout.editing {
+        grid-template-columns: minmax(380px, 520px) 1fr;
+      }
+      .box {
+        border: 1px solid var(--ink);
+        border-radius: 6px;
+      }
+      .box-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f3f4f6;
+        border-bottom: 1px solid var(--ink);
+        padding: 4px 8px;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .box-head .count {
+        font-weight: 400;
+        text-transform: none;
+        color: var(--muted);
+      }
+
+      /* ----- Detail panel ----- */
+      .detail {
+        position: sticky;
+        top: 12px;
+        max-height: calc(100vh - 24px);
+        overflow: auto;
+      }
+      .detail table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .detail th,
+      .detail td {
+        text-align: left;
+        padding: 3px 8px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: top;
+      }
+      .detail th {
+        width: 40%;
+        color: var(--muted);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .detail td {
+        font-family: ui-monospace, Consolas, monospace;
+        word-break: break-word;
+      }
+      .detail .section th {
+        background: #fafafa;
+        color: var(--ink);
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+      .detail-empty {
+        padding: 16px 8px;
+        color: var(--muted);
+      }
+      .detail-actions {
+        display: flex;
+        gap: 6px;
+        padding: 6px 8px;
+      }
+      .detail-actions .btn {
+        padding: 4px;
+        font-size: 12px;
+        border-width: 1px;
+        border-radius: 4px;
+      }
+      .btn-danger {
+        background: #fff;
+        color: #b00020;
+        border-color: #b00020;
+      }
+
+      /* ----- Rendered markdown report ----- */
+      .report {
+        padding: 6px 10px 10px;
+        font-size: 13px;
+        border-bottom: 1px solid #e5e7eb;
+        word-break: break-word;
+      }
+      .report h1, .report h2, .report h3 {
+        margin: 8px 0 4px;
+        line-height: 1.2;
+      }
+      .report h1 { font-size: 16px; }
+      .report h2 { font-size: 14px; }
+      .report h3 { font-size: 13px; }
+      .report p { margin: 4px 0; }
+      .report ul, .report ol { margin: 4px 0; padding-left: 20px; }
+      .report code {
+        background: #f3f4f6;
+        padding: 0 3px;
+        border-radius: 3px;
+        font-family: ui-monospace, Consolas, monospace;
+      }
+      .report hr { border: 0; border-top: 1px solid #e5e7eb; }
+
+      /* ----- Create / edit form ----- */
+      .mh-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 8px;
+      }
+      .mh-form .wide { grid-column: 1 / -1; }
+      .mh-form .field label {
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 2px;
+        color: var(--muted);
+      }
+      .mh-form .field input,
+      .mh-form .field select,
+      .mh-form .field textarea {
+        width: 100%;
+        border: 1px solid var(--ink);
+        border-radius: 4px;
+        padding: 4px 6px;
+        font-size: 13px;
+        font-family: inherit;
+        background: #fff;
+      }
+      .mh-form .field input[readonly] {
+        background: #f3f4f6;
+        color: var(--muted);
+      }
+      .mh-form textarea {
+        min-height: 260px;
+        resize: vertical;
+        font-family: ui-monospace, Consolas, monospace !important;
+        line-height: 1.4;
+      }
+      .md-tabs {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 4px;
+      }
+      .md-tabs button {
+        border: 1px solid var(--ink);
+        background: #fff;
+        border-radius: 4px;
+        padding: 2px 10px;
+        font-size: 11px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .md-tabs button.on {
+        background: var(--ink);
+        color: #fff;
+      }
+      .md-preview {
+        border: 1px solid var(--ink);
+        border-radius: 4px;
+        min-height: 260px;
+      }
+      .md-hint {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 2px;
+      }
+
+      /* ----- Filters ----- */
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px 8px;
+        padding: 8px;
+      }
+      .filters .field label {
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 2px;
+        color: var(--muted);
+      }
+      .filters .field input,
+      .filters .field select {
+        border: 1px solid var(--ink);
+        border-radius: 4px;
+        padding: 4px 6px;
+        font-size: 13px;
+      }
+      .filter-btns {
+        display: flex;
+        gap: 6px;
+        align-items: end;
+      }
+      .filter-btns button {
+        flex: 1;
+        padding: 5px 8px;
+        font-size: 12px;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .filter-btns .clear-btn {
+        background: #fff;
+        border: 1px solid var(--ink);
+      }
+      .right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      /* ----- Results ----- */
+      .results-wrap {
+        max-height: calc(100vh - 260px);
+        overflow: auto;
+      }
+      .results {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+      }
+      .results th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        border-bottom: 1px solid var(--ink);
+        text-align: left;
+        padding: 3px 6px;
+        font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 11px;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+      }
+      .results th:hover { background: #f3f4f6; }
+      .results td {
+        padding: 2px 6px;
+        border-bottom: 1px solid #eee;
+        white-space: nowrap;
+      }
+      .results tbody tr { cursor: pointer; }
+      .results tbody tr:nth-child(even) { background: #fafafa; }
+      .results tbody tr:hover { background: #eef2ff; }
+      .results tbody tr.selected {
+        background: var(--accent);
+        color: #fff;
+      }
+      .results .empty {
+        padding: 16px;
+        font-family: inherit;
+      }
+      .tag {
+        display: inline-block;
+        padding: 0 5px;
+        border: 1px solid currentColor;
+        border-radius: 3px;
+        font-size: 11px;
+      }
+      .tag-open     { color: #b45309; }
+      .tag-complete { color: #047857; }
+      .tag-l1 { color: #1d4ed8; }
+      .tag-l2 { color: #b45309; }
+      .tag-l3 { color: #b00020; }
+      tr.selected .tag { color: #fff; }
+
+      @media (max-width: 900px) {
+        .mh-layout,
+        .mh-layout.editing {
+          grid-template-columns: 1fr;
+        }
+        .right-col { order: -1; }
+        .detail { position: static; max-height: none; }
+        .filters { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="page-head">
+        <h1>Maintenance History</h1>
+        <button type="button" class="btn btn-primary new-btn" id="newBtn" style="width: auto">+ New record</button>
+      </div>
+
+      <p class="error" id="error" hidden></p>
+      <p class="notice" id="notice" hidden></p>
+
+      <div class="mh-layout" id="layout">
+        <section class="box detail">
+          <div class="box-head"><span id="detailTitle">Maintenance Detail</span><span class="count" id="detailIndex"></span></div>
+          <div id="detail">
+            <p class="detail-empty">Select a maintenance record to see its details.</p>
+          </div>
+        </section>
+
+        <div class="right-col">
+          <section class="box">
+            <div class="box-head"><span>Filters</span></div>
+            <div class="filters">
+              <div class="field">
+                <label for="fText">Search (any field)</label>
+                <input type="text" id="fText" placeholder="e.g. brakes, van" />
+              </div>
+              <div class="field">
+                <label for="fVehicle">Vehicle ID</label>
+                <input type="number" id="fVehicle" min="0" />
+              </div>
+              <div class="field">
+                <label for="fOrder">Order ID</label>
+                <input type="number" id="fOrder" min="0" />
+              </div>
+              <div class="field">
+                <label for="fEmployee">Employee</label>
+                <select id="fEmployee">
+                  <option value="">Any</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fLevel">Level</label>
+                <select id="fLevel">
+                  <option value="">Any</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fStatus">Status</label>
+                <select id="fStatus">
+                  <option value="">Any</option>
+                  <option value="open">Open</option>
+                  <option value="complete">Complete</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fFrom">Est. complete from</label>
+                <input type="date" id="fFrom" />
+              </div>
+              <div class="filter-btns">
+                <button type="button" class="clear-btn" id="clearBtn">Clear</button>
+                <button type="button" class="search-btn" id="reloadBtn">Reload</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="box">
+            <div class="box-head"><span>Results</span><span class="count" id="resultCount"></span></div>
+            <div class="results-wrap">
+              <table class="results">
+                <thead>
+                  <tr>
+                    <th data-sort="id">ID</th>
+                    <th data-sort="vehicle_id">Vehicle</th>
+                    <th data-sort="order_id">Order</th>
+                    <th data-sort="employee_name">Employee</th>
+                    <th data-sort="maintenance_level">Level</th>
+                    <th data-sort="est_complete_date">Est. complete</th>
+                    <th data-sort="status">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="results"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <div class="icon">🚧</div>
+        <h2>Under Development</h2>
+        <p>This feature isn't ready yet — check back soon!</p>
+        <button type="button" id="modalClose">Got it</button>
+      </div>
+    </div>
+
+    <script src="../../Frontend/common/app.js"></script>
+    <script src="MaintenanceHistory.js"></script>
+  </body>
+</html>

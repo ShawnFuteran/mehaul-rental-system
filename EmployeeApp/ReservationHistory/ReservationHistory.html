@@ -199,6 +199,68 @@
       .tag-active   { color: #047857; }
       .tag-past     { color: #6b7280; }
       tr.selected .tag { color: #fff; }
+      .tag-open     { color: #b45309; }
+      .tag-complete { color: #047857; }
+      .tag-l1 { color: #1d4ed8; }
+      .tag-l2 { color: #b45309; }
+      .tag-l3 { color: #b00020; }
+
+      /* Maintenance history inside the reservation detail */
+      .maint {
+        border-top: 1px solid var(--ink);
+      }
+      .maint-head {
+        display: flex;
+        justify-content: space-between;
+        background: #f3f4f6;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 4px 8px;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .maint-head .count {
+        font-weight: 400;
+        text-transform: none;
+        color: var(--muted);
+      }
+      .maint-sub {
+        padding: 4px 8px 2px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .maint .detail-empty {
+        padding: 4px 8px 8px;
+      }
+      .maint-item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: #fff;
+        border: 0;
+        border-bottom: 1px solid #eee;
+        padding: 4px 8px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .maint-item:hover {
+        background: #eef2ff;
+      }
+      .maint-line {
+        display: block;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+      }
+      .maint-snip {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
 
       @media (max-width: 900px) {
         .rh-layout {
@@ -279,6 +341,7 @@
               <table class="results">
                 <thead>
                   <tr>
+                    <th data-sort="id">ID</th>
                     <th data-sort="vehicle_id">Vehicle</th>
                     <th data-sort="user_id">User</th>
                     <th data-sort="pickup_date">Pickup</th>
