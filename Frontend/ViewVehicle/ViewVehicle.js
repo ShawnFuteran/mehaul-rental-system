@@ -11,7 +11,10 @@ async function init() {
     const data = rows[0];
 
     const total = Number(data.price) + Number(data.service_fee) + Number(data.maintenance_fee);
+    const photoSrc = "../Assets/" + encodeURIComponent(typeId) + ".png";
 
+    document.getElementById("vehicleName").textContent = data.name;
+    document.getElementById("photo").innerHTML = `<img src="${esc(photoSrc)}" alt="Vehicle photo">`;
     document.getElementById("detailType").textContent = data.name;
     document.getElementById("detailSize").textContent = data.size;
     document.getElementById("detailCapacity").textContent = data.capacity;
