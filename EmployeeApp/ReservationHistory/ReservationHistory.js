@@ -176,10 +176,102 @@ function renderDetail() {
     '<div class="detail-actions">' +
       '<button type="button" class="btn btn-outline" data-dev>View vehicle</button>' +
       '<button type="button" class="btn btn-outline" data-dev>View user</button>' +
+    "</div>" +
+    '<div class="maint">' +
+      '<div class="maint-head"><span>Maintenance</span><span class="count" id="maintCount"></span></div>' +
+      '<div id="maintList"><p class="detail-empty">Loading maintenance history...</p></div>' +
+      '<div class="detail-actions">' +
+        '<button type="button" class="btn btn-outline" id="maintAllBtn">All for vehicle #' + esc(r.vehicle_id) + "</button>" +
+        '<button type="button" class="btn btn-outline" id="maintNewBtn">Add maintenance</button>' +
+      "</div>" +
     "</div>";
 
   box.innerHTML = html;
   document.getElementById("detailIndex").textContent = "#" + r.id;
+
+  document.getElementById("maintAllBtn").addEventListener("click", function () {
+    location.href = maintUrl({ vehicle_id: r.vehicle_id });
+  });
+  document.getElementById("maintNewBtn").addEventListener("click", function () {
+    location.href = maintUrl({ order_id: r.id, new: 1 });
+  });
+  document.getElementById("maintList").addEventListener("click", function (e) {
+    const item = e.target.closest("[data-mid]");
+    if (item) location.href = maintUrl({ vehicle_id: r.vehicle_id, id: item.dataset.mid });
+  });
+
+  renderMaintenance(r);
+}
+
+// ===== Maintenance history for the selected reservation =====
+const MAINT_LEVELS = { 1: "Check", 2: "Minor", 3: "Major" };
+const maintCache = {}; // vehicle_id -> Promise of records
+
+function maintUrl(params) {
+  return "../MaintenanceHistory/MaintenanceHistory.html?" + new URLSearchParams(params).toString();
+}
+
+function maintFor(vehicleId) {
+  if (!maintCache[vehicleId]) {
+    maintCache[vehicleId] = api("MaintenanceHistory", "select", { vehicle_id: vehicleId }).catch(function (err) {
+      delete maintCache[vehicleId]; // let the next click retry
+      throw err;
+    });
+  }
+  return maintCache[vehicleId];
+}
+
+// First line of the markdown report that isn't a heading, for a one-line preview
+function reportSnippet(md) {
+  const line = String(md || "").split(/\r?\n/).map(function (l) {
+    return l.replace(/^\s*([-*]|\d+[.)])\s+/, "").replace(/[*`]/g, "").trim();
+  }).find(function (l) { return l && !l.startsWith("#") && !/^-{3,}$/.test(l); });
+  return line || "(no notes)";
+}
+
+function maintItemHTML(m) {
+  const est = dateOnly(m.est_complete_date);
+  const status = est && est < todayString() ? "complete" : "open";
+  return (
+    '<button type="button" class="maint-item" data-mid="' + esc(m.id) + '">' +
+      '<span class="maint-line">' +
+        '<span class="tag tag-l' + esc(m.maintenance_level) + '">' + esc(MAINT_LEVELS[m.maintenance_level] || "Level " + m.maintenance_level) + "</span> " +
+        '<span class="tag tag-' + status + '">' + status.toUpperCase() + "</span> " +
+        "<b>#" + esc(m.id) + "</b> · " + esc(est || "—") + " · " + esc(m.employee_name) +
+      "</span>" +
+      '<span class="maint-snip">' + esc(reportSnippet(m.report_md)) + "</span>" +
+    "</button>"
+  );
+}
+
+async function renderMaintenance(r) {
+  let records;
+  try {
+    records = await maintFor(r.vehicle_id);
+  } catch (err) {
+    console.error(err);
+    if (selectedIdx !== r._i) return;
+    document.getElementById("maintList").innerHTML =
+      '<p class="detail-empty">Couldn\'t load maintenance history. ' + esc(err.message) + "</p>";
+    return;
+  }
+  if (selectedIdx !== r._i) return; // user picked another reservation while this loaded
+
+  const mine = records.filter(function (m) { return String(m.order_id) === String(r.id); });
+  const others = records.filter(function (m) { return String(m.order_id) !== String(r.id); });
+
+  document.getElementById("maintCount").textContent =
+    plural(mine.length, "record") + " · " + records.length + " on vehicle";
+
+  let html = '<div class="maint-sub">This reservation</div>';
+  html += mine.length
+    ? mine.map(maintItemHTML).join("")
+    : '<p class="detail-empty">No maintenance logged for this reservation.</p>';
+  if (others.length) {
+    html += '<div class="maint-sub">Other records on vehicle #' + esc(r.vehicle_id) + "</div>";
+    html += others.map(maintItemHTML).join("");
+  }
+  document.getElementById("maintList").innerHTML = html;
 }
 
 function select(i) {
@@ -199,6 +291,7 @@ async function load() {
 
   try {
     const rows = await api("ReservationHistory", "select", {});
+    Object.keys(maintCache).forEach(function (k) { delete maintCache[k]; });
     allRows = prepare(rows);
     selectedIdx = null;
     renderTable();

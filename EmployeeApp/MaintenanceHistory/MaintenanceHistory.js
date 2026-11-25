@@ -493,6 +493,7 @@ async function load() {
     mode = "view";
     dirty = false;
     await loadRows();
+    openFromUrl();
   } catch (err) {
     console.error(err);
     allRows = [];
@@ -555,5 +556,16 @@ window.addEventListener("beforeunload", function (e) {
   if (params.get("vehicle_id")) document.getElementById("fVehicle").value = params.get("vehicle_id");
   if (params.get("order_id")) document.getElementById("fOrder").value = params.get("order_id");
 })();
+
+// ?id=5 opens that record, ?new=1 opens the new-record form (order preset from ?order_id).
+// Only runs on the first load so Reload doesn't keep reopening it.
+let urlHandled = false;
+function openFromUrl() {
+  if (urlHandled) return;
+  urlHandled = true;
+  const params = new URLSearchParams(location.search);
+  if (params.get("new") === "1") startNew();
+  else if (params.get("id")) select(Number(params.get("id")));
+}
 
 load();
