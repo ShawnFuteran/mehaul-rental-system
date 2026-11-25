@@ -7,9 +7,10 @@ function initTopLeftMenu() {
   const userName = user ? `${user.first_name || ""} ${user.last_name || ""}`.trim() : "Guest Customer";
   const userRole = isEmployee ? "Staff Account" : "Customer Account";
 
-  const menuLinks = [
+    const menuLinks = [
     { label: "Browse Vehicles", sub: "Cars, vans, trucks & trailers", href: "../BrowseVehicles/BrowseVehicles.html", icon: "🚚" },
-    { label: "My Rental History", sub: "Active bookings & receipts", href: "../RentalHistory/RentalHistory.html", icon: "🧾" }
+    { label: "My Rental History", sub: "Active bookings & receipts", href: "../RentalHistory/RentalHistory.html", icon: "🧾" },
+    { label: "Account Settings", sub: "Name, email & password", href: "../AccountSettings/AccountSettings.html", icon: "⚙️" }
   ];
 
   // Customers-only link
