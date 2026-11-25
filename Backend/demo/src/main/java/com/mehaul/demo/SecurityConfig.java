@@ -30,7 +30,7 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults()) // use the @CrossOrigin settings
             .csrf(csrf -> csrf.disable()) // so later POSTs (reserve) work from the page
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/**", "/error").permitAll() // screen actions + error messages: no login required
+                .requestMatchers("/api/**", "/error", "/confirm").permitAll() // screen actions + error messages: no login required
                 .anyRequest().authenticated()); //everything else: login required
         return http.build();
     }

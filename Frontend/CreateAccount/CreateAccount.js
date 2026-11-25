@@ -25,26 +25,22 @@ async function create_account() {
   btn.disabled = true;
 
   try {
-    const user_id = await api("CreateAccount", "insert", {
+    await api("CreateAccount", "insert", {
       first_name: first_name,
       last_name: last_name,
       email: email,
       password: password
     });
 
-    if (user_id) {
-      window.location.href = "../Login/Login.html"; // redirect user to login
-    }
-
+    document.querySelector(".login-card").innerHTML = 
+      "<h1>Check your email</h1>" + 
+      "<p>We sent a confirmation link to " + esc(email) + ". " + 
+      "Click it, then <a href=\"../Login/Login.html\">log in</a>.</p>";
   } catch (err) {
     console.error(err);
-    grid.innerHTML = "";
-    showError("Couldn't log in. Please try again.");
-  } finally {
-    if (myId === searchId) {
-      btn.disabled = false;
-      btn.textContent = "Search";
-    }
+    //showError("Couldn't log in. Please try again.");
+    showError(err.message.replace(/^[^:]*:\s*/, ""));
+    btn.disabled = false;
   }
 }
 

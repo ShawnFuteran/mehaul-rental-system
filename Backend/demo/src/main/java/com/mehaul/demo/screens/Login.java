@@ -1,10 +1,12 @@
 package com.mehaul.demo.screens;
 
-import java.util.*;
+import java.util.Map;
+
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
+
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 /**
  * Backend for Frontend/Login
@@ -35,10 +37,17 @@ public class Login extends Screen {
         String password = vars.require("password");
 
         Map<String, Object> user = queryOne(
-            "SELECT id, first_name, last_name, is_employee, password_hash FROM User WHERE email = ?", email);
+            "SELECT id, first_name, last_name, is_employee, password_hash, email_verified FROM User WHERE email = ?", email);
 
         if (user == null || !encoder.matches(password, (String) user.get("password_hash"))) {
             throw badRequest("Incorrect email or password");
+        }
+
+        Object verified = user.get("email_verified");
+        boolean isVerified = verified instanceof Boolean b ? b : verified instanceof Number n && n.intValue() != 0;
+
+        if (!isVerified){
+            throw badRequest("Please Confirm your email");
         }
 
         user.remove("password_hash");

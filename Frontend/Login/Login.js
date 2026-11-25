@@ -26,6 +26,7 @@ async function login() {
     window.location.href = "../BrowseVehicles/BrowseVehicles.html";
   } catch (err) {
     showError("Incorrect email or password");
+    btn.disabled = false;
   }
 }
 
