@@ -30,4 +30,18 @@ async function login() {
   }
 }
 
+
+// ===== Forgot password? link (in Login.html) =====
+// Sends the email typed above to the ForgotPassword screen, which only asks for a new password
+const forgotLink = document.querySelector(".login-links a[data-dev]");
+if (forgotLink) {
+  forgotLink.removeAttribute("data-dev");   // so it no longer opens the "Under Development" popup
+  forgotLink.addEventListener("click", function (e) {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    if (!email) return showError("Type your email above, then click Forgot password?");
+    window.location.href = "../ForgotPassword/ForgotPassword.html?email=" + encodeURIComponent(email);
+  });
+}
+
 document.getElementById("loginBtn").addEventListener("click", login);
