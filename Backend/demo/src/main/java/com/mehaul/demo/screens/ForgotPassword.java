@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;
 import com.mehaul.demo.Email;
+import com.mehaul.demo.core.ClientVars;
+import com.mehaul.demo.core.Screen;
 
 /**
  * Backend for Frontend/ForgotPassword  (opened from "Forgot password?" on Login)
@@ -31,6 +33,7 @@ public class ForgotPassword extends Screen {
         if (new_password.length() < 8) throw badRequest("New password must be at least 8 characters");
 
         Map<String, Object> user = queryOne("SELECT id, email, first_name FROM User WHERE email = ?", email);
+        Map<String, Object> user = queryOne("SELECT id FROM User WHERE email = ?", email);
         if (user == null) throw badRequest("No account uses that email");
 
         // Same as Account Settings: store only the BCrypt hash
