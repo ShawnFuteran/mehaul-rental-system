@@ -16,11 +16,11 @@ public class Email {
     public enum Type {
         CANCELLATION(
             "Your reservation has been cancelled",
-            "Hi {name},\n\nYour reservation on {date} has been cancelled.\n"),
+            "Hi {name},\n\nYour reservation #{id} for the {vehicle} ({pickup} to {return}) has been cancelled.\n\n If you didn't cancel this, please contact us.\n"),
 
         RESERVATION_CONFIRMED(
             "Your reservation is confirmed",
-            "Hi {name},\n\nYour reservation on {date} is confirmed. See you then!\n"),
+            "Hi {name},\n\nYour reservation was successful.\n\n Reservation #: {id}\nVehicle: {vehicle}\nPickup date: {pickup}\nReturn date: {return}"),
 
         PASSWORD_CHANGED(
             "Your password was changed",

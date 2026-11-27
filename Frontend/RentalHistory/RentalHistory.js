@@ -77,6 +77,9 @@ function injectHistoryStyles() {
     .rate-breakdown { font-size: 13px; font-weight: 600; color: #374151; }
     .rebook-btn { margin-top: 4px; padding: 8px 14px; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
     .rebook-btn:hover { background: #1e40af; }
+    .cancel-btn { padding: 8px 14px; background: #fff; color: #b91c1c; border: 1.5px solid #b91c1c; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;}
+    .cancel-btn:hover { background: #fef2f2; }
+    .cancel-btn:disabled { opacity: 0.6; cursor: wait; }
     .empty { background: #fff; border: 1.5px dashed #d1d5db; border-radius: 14px; padding: 42px 24px; text-align: center; color: #6b7280; font-size: 15px; }
   `;
   document.head.appendChild(style);
@@ -90,6 +93,9 @@ function rowHTML(r, isEmployee, isActiveTab) {
   const customerTag = isEmployee && r.first_name
     ? `<span class="spec-tag">Renter: ${esc(r.first_name)} ${esc(r.last_name)}</span>`
     : "";
+
+  const canCancel = isActiveTab && !isEmployee && extractDatePart(r.pickup_date) >= todayString();
+  const cancelButton = canCancel ? `<button type="button" class="cancel-btn" data-cancel="${esc(r.reservation_id)}">Cancel reservation</button>` : "";
 
   const statusBadge = isActiveTab
     ? '<span class="status-pill status-active">Confirmed · Active</span>'
@@ -128,6 +134,7 @@ function rowHTML(r, isEmployee, isActiveTab) {
           ${statusBadge}
           <div class="rate-breakdown">${days} ${days === 1 ? "Day" : "Days"} Rental · Unlimited Mileage</div>
           <a href="../BrowseVehicles/BrowseVehicles.html" class="rebook-btn">Rent Again</a>
+          ${cancelButton}
         </div>
       </div>
     </div>
@@ -220,6 +227,27 @@ async function init() {
     showError("Couldn't load rental history. Please try again.");
   }
 }
+
+document.addEventListener("click", async function (e) {
+  const btn = e.target.closest("[data-cancel]");
+  if(!btn) return;
+
+  if(!confirm("Cancel this reservation? You'll get a cancellation email.")) return;
+
+  const user = JSON.parse(sessionStorage.getItem("user") || "null");
+  btn.disabled = true;
+  btn.textContent = "Cancelling...";
+
+  try{
+    await api("RentalHistory", "delete", { reservation_id: btn.dataset.cancel, user_id: user.id });
+    alert("Your reservation was cancelled. A cancellation email will be sent to you soon.");
+    init();
+  } catch (err) {
+    showError("Error cancelling your reservation.\nPlease try again later.");
+    btn.disabled = false;
+    btn.textContent = "Cancel reservation";
+  }
+});
 
 init();
 

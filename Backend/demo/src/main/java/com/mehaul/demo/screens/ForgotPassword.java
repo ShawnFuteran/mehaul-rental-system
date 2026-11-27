@@ -3,8 +3,10 @@ package com.mehaul.demo.screens;
 import java.util.*;
 import org.springframework.stereotype.Component;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;
+import com.mehaul.demo.Email;
 
 /**
  * Backend for Frontend/ForgotPassword  (opened from "Forgot password?" on Login)
@@ -18,6 +20,8 @@ public class ForgotPassword extends Screen {
 
     private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
+    @Autowired private Email mailer;
+
     @Override
     public Object update(ClientVars vars) {
         String email        = vars.require("email").trim();
@@ -26,12 +30,14 @@ public class ForgotPassword extends Screen {
         // Same rule as Account Settings
         if (new_password.length() < 8) throw badRequest("New password must be at least 8 characters");
 
-        Map<String, Object> user = queryOne("SELECT id FROM User WHERE email = ?", email);
+        Map<String, Object> user = queryOne("SELECT id, email, first_name FROM User WHERE email = ?", email);
         if (user == null) throw badRequest("No account uses that email");
 
         // Same as Account Settings: store only the BCrypt hash
         updateRow("User", ((Number) user.get("id")).intValue(),
                   Map.of("password_hash", encoder.encode(new_password)));
+        
+        mailer.send(Email.Type.PASSWORD_CHANGED, (String) user.get("email"), Map.of("name", (String) user.get("first_name")));
 
         return Map.of("reset", true);
     }

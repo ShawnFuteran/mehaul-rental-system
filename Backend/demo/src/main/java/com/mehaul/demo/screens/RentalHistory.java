@@ -3,9 +3,15 @@ package com.mehaul.demo.screens;
 import org.springframework.stereotype.Component;
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import com.mehaul.demo.Email;
 
 @Component("RentalHistory")
 public class RentalHistory extends Screen {
+
+    @Autowired private Email mailer;
 
     @Override
     public Object load(ClientVars vars) {
@@ -15,6 +21,7 @@ public class RentalHistory extends Screen {
         if (isEmployee) {
             String sql = """
                 SELECT
+                    ReservationHistory.id AS reservation_id,
                     ReservationHistory.vehicle_id,
                     VehicleType.name AS vehicle_name,
                     User.first_name,
@@ -32,6 +39,7 @@ public class RentalHistory extends Screen {
             int userId = Integer.parseInt(userIdObj.toString());
             String sql = String.format("""
                 SELECT
+                    ReservationHistory.id AS reservation_id,
                     ReservationHistory.vehicle_id,
                     VehicleType.name AS vehicle_name,
                     User.first_name,
@@ -47,6 +55,50 @@ public class RentalHistory extends Screen {
                 """, userId);
             return query(sql);
         }
+    }
+
+    @Override
+    public Object delete(ClientVars vars){
+        Integer reservation_id = vars.getInt("reservation_id");
+        Integer user_id = vars.getInt("user_id");
+        if(reservation_id == null) throw badRequest("Missing reservation");
+        if(user_id == null) throw badRequest("Please log in again");
+
+        Map<String, Object> r = queryOne("""
+            SELECT ReservationHistory.user_id, ReservationHistory.pickup_date, ReservationHistory.return_date,
+                   User.email, User.first_name, VehicleType.name AS vehicle_name
+            FROM ReservationHistory
+            JOIN User             ON User.id             = ReservationHistory.user_id
+            JOIN VehicleInventory ON VehicleInventory.id = ReservationHistory.vehicle_id
+            JOIN VehicleType      ON VehicleType.id      = VehicleInventory.type_id
+            WHERE ReservationHistory.id = ?
+            """, reservation_id);
+        
+        if(r == null || ((Number) r.get("user_id")).intValue() != user_id){
+            throw badRequest("Reservation not found");
+        }
+
+        String pickup = String.valueOf(r.get("pickup_date"));
+        String ret = String.valueOf(r.get("return_date"));
+        if(pickup.compareTo(java.time.LocalDate.now().toString()) < 0){
+            throw badRequest("This rental has already started and can't be cancelled");
+        }
+
+        try{
+            deleteRow("ReservationHistory", reservation_id);
+        } catch (DataIntegrityViolationException e){
+            throw badRequest("This reservation has maintenance records and can't be cancelled online");
+        }
+
+        mailer.send(Email.Type.CANCELLATION, (String) r.get("email"), Map.of(
+            "name", (String) r.get("first_name"),
+            "id", String.valueOf(reservation_id),
+            "vehicle", (String) r.get("vehicle_name"),
+            "pickup", pickup,
+            "return", ret
+        ));
+
+        return Map.of("cancelled", reservation_id);
     }
 }
 
