@@ -54,7 +54,7 @@ async function reserve() {
   if (return_date < todayString()) { return showError("Return date can't be in the past."); }
   if (return_date < pickup_date) { return showError("Return date can't be before the Pickup Date."); }
 
-  if (!reason) { return showError("Please choose a reason for moving"); }
+  if (!reason) { return showError("Please choose a reason for reserving"); }
 
   try {
     const result = await api("ViewVehicle", "insert", {

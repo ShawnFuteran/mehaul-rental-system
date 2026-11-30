@@ -1,23 +1,27 @@
 package com.mehaul.demo.screens;
 
-import org.springframework.stereotype.Component;
-import com.mehaul.demo.core.ClientVars;
-import com.mehaul.demo.core.Screen;
 import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Component;
+
 import com.mehaul.demo.Email;
+import com.mehaul.demo.core.ClientVars;
+import com.mehaul.demo.core.Screen;
 
 @Component("RentalHistory")
 public class RentalHistory extends Screen {
 
     @Autowired private Email mailer;
 
+    //Queries the SQL server for the reservation data
     @Override
     public Object load(ClientVars vars) {
         Object userIdObj = vars.get("user_id");
         boolean isEmployee = Boolean.TRUE.equals(vars.get("is_employee"));
 
+        // If the account is an employee, it gets ALL the reservation data, otherwise its only the reservation data of the specific user
         if (isEmployee) {
             String sql = """
                 SELECT
@@ -57,8 +61,11 @@ public class RentalHistory extends Screen {
         }
     }
 
+    // Queries the SQL server to delete a section of data
     @Override
     public Object delete(ClientVars vars){
+
+        // Gets the user_id and reservation_id and checks if they are valid (not null)
         Integer reservation_id = vars.getInt("reservation_id");
         Integer user_id = vars.getInt("user_id");
         if(reservation_id == null) throw badRequest("Missing reservation");
@@ -85,11 +92,13 @@ public class RentalHistory extends Screen {
         }
 
         try{
+            // Deletes the reservation for the id
             deleteRow("ReservationHistory", reservation_id);
         } catch (DataIntegrityViolationException e){
             throw badRequest("This reservation has maintenance records and can't be cancelled online");
         }
 
+        // Emails the user telling them that their reservation was successfully cancelled
         mailer.send(Email.Type.CANCELLATION, (String) r.get("email"), Map.of(
             "name", (String) r.get("first_name"),
             "id", String.valueOf(reservation_id),

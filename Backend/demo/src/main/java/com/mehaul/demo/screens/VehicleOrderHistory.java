@@ -1,13 +1,16 @@
 package com.mehaul.demo.screens;
 
-import java.util.*;
+import java.util.ArrayList;
+
 import org.springframework.stereotype.Component;
+
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;
 
 @Component("VehicleOrderHistory")
 public class VehicleOrderHistory extends Screen {
 
+    // loads the order history for the user so they can track what they ordered
     @Override
     public Object load(ClientVars vars) {
         Object userIdObj = vars.get("user_id");
@@ -17,6 +20,7 @@ public class VehicleOrderHistory extends Screen {
             return new ArrayList<>();
         }
 
+        // Queries the SQL server for the data of the specific user for their order history
         int userId = Integer.parseInt(userIdObj.toString().trim());
         String sql = String.format("""
             SELECT
