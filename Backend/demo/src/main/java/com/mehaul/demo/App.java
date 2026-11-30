@@ -1,8 +1,5 @@
 package com.mehaul.demo;
 
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -30,8 +27,6 @@ public class App {
 	public static void main(String[] args) {
 
         //Starts and connects to the database. Server keeps running and listening on the port after main finishes
-
-        // Startup check: print every table once to confirm the database connection works
         try{
             ConfigurableApplicationContext ctx = SpringApplication.run(App.class, args);
             JdbcTemplate jdbc = ctx.getBean(JdbcTemplate.class);
