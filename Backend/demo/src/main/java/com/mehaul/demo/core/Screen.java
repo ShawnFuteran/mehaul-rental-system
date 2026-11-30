@@ -1,9 +1,15 @@
 package com.mehaul.demo.core;
 
-import java.util.*;
 import java.sql.PreparedStatement;
 import java.sql.ResultSetMetaData;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -57,7 +63,6 @@ public abstract class Screen {
      * e.g. query("SELECT * FROM VehicleType WHERE size = ?", 2)
      */
     protected List<Map<String, Object>> query(String sql, Object... binds){
-        System.out.println("Running: " + sql + " values: " + Arrays.toString(binds));
         return db.queryForList(sql, binds);
     }
 
@@ -128,7 +133,6 @@ public abstract class Screen {
         String sql = "INSERT INTO `" + table + "` (" + String.join(", ", names) + ")"
                    + " VALUES (" + String.join(", ", Collections.nCopies(names.size(), "?")) + ")";
         Object[] binds = values.values().toArray();
-        System.out.println("Running: " + sql + " values: " + Arrays.toString(binds));
 
         GeneratedKeyHolder newId = new GeneratedKeyHolder();
         db.update(con -> {
@@ -167,7 +171,6 @@ public abstract class Screen {
      * Runs any INSERT / UPDATE / DELETE; returns how many rows changed
      */
     protected int execute(String sql, Object... binds){
-        System.out.println("Running: " + sql + " values: " + Arrays.toString(binds));
         return db.update(sql, binds);
     }
 

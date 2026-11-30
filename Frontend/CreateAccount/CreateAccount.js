@@ -38,8 +38,7 @@ async function create_account() {
       "Click it, then <a href=\"../Login/Login.html\">log in</a>.</p>";
   } catch (err) {
     console.error(err);
-    //showError("Couldn't log in. Please try again.");
-    showError(err.message.replace(/^[^:]*:\s*/, ""));
+    showError("An account already exists under that email.");
     btn.disabled = false;
   }
 }

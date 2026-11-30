@@ -1,7 +1,10 @@
 package com.mehaul.demo.screens;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.stereotype.Component;
+
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;
 
@@ -33,8 +36,7 @@ public class BrowseVehicles extends Screen {
         if(type_name_pattern == null) throw badRequest("Unknown vehicle type: " + vars.getString("type"));
         String date = vars.require("date");
 
-        // available = at least one unit of this type has status "Available"
-        //             and no reservation covering the date (pickup_date <= date <= return_date)
+        // available = at least one unit of this type has status "Available" and no reservation covering the date (pickup_date <= date <= return_date)
         String sql = """
             SELECT
                 VehicleType.id,

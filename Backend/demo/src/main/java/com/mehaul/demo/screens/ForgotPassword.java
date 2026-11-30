@@ -1,11 +1,11 @@
 package com.mehaul.demo.screens;
 
-import java.util.*;
-import org.springframework.stereotype.Component;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import com.mehaul.demo.core.ClientVars;
-import com.mehaul.demo.core.Screen;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Component;
+
 import com.mehaul.demo.Email;
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;

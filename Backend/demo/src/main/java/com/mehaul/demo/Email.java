@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class Email {
 
+    // The 4 types of emails that can be triggered
     public enum Type {
         CANCELLATION(
             "Your reservation has been cancelled",
@@ -61,6 +62,7 @@ public class Email {
         this.from = from;
     }
 
+    // Sends a email based on the type, to the user that triggered it
     @Async
     public void send(Type type, String to, Map<String, String> vars) {
         try {

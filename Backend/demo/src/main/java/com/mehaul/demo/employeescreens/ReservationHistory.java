@@ -1,10 +1,14 @@
 package com.mehaul.demo.employeescreens;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.stereotype.Component;
+
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;
 
+//Gets all the reservations for the employee to view
 @Component("ReservationHistory")
 public class ReservationHistory extends Screen {
 

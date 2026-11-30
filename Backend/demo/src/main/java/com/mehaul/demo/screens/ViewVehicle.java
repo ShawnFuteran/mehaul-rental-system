@@ -86,11 +86,6 @@ public class ViewVehicle extends Screen {
             "rental_reason", reason
         ));
 
-        // // updates the database to say a vehicle is not longer available
-        // updateRow("VehicleInventory", vehicle.get("id"), Map.of(
-        //     "status", 2
-        // ));
-
         Map<String, Object> info = queryOne("""
             SELECT User.email, User.first_name, VehicleType.name As vehicle_name FROM User, VehicleType
             WHERE User.id = ? AND VehicleType.id = ?
