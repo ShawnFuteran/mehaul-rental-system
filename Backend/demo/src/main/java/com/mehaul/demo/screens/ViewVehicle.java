@@ -1,7 +1,12 @@
 package com.mehaul.demo.screens;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import com.mehaul.demo.Email;
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;
 
@@ -18,6 +23,7 @@ public class ViewVehicle extends Screen {
         1, "Small", 2, "Medium", 3, "Large", 4, "Extra Large"
     );
 
+    @Autowired private Email mailer;
     @Override
     public Object load(ClientVars vars) {
         Number type_id = vars.getInt("id");
@@ -80,11 +86,22 @@ public class ViewVehicle extends Screen {
             "rental_reason", reason
         ));
 
-        // // updates the database to say a vehicle is not longer available
-        // updateRow("VehicleInventory", vehicle.get("id"), Map.of(
-        //     "status", 2
-        // ));
+        Map<String, Object> info = queryOne("""
+            SELECT User.email, User.first_name, VehicleType.name As vehicle_name FROM User, VehicleType
+            WHERE User.id = ? AND VehicleType.id = ?
+            """, user_id, type_id);
+        String email = null;
+        if(info != null){
+            email = (String) info.get("email");
+            mailer.send(Email.Type.RESERVATION_CONFIRMED, email, Map.of(
+                "name", (String) info.get("first_name"),
+                "id", String.valueOf(new_id),
+                "vehicle", (String) info.get("vehicle_name"),
+                "pickup", pickup_date,
+                "return", return_date
+            ));
+        }
 
-        return Map.of("id", new_id);
+        return Map.of("id", new_id, "email", email == null ? "" : email);
     }
 }

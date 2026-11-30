@@ -54,7 +54,7 @@ async function reserve() {
   if (return_date < todayString()) { return showError("Return date can't be in the past."); }
   if (return_date < pickup_date) { return showError("Return date can't be before the Pickup Date."); }
 
-  if (!reason) { return showError("Please choose a reason for moving"); }
+  if (!reason) { return showError("Please choose a reason for reserving"); }
 
   try {
     const result = await api("ViewVehicle", "insert", {
@@ -68,13 +68,22 @@ async function reserve() {
     if(result.id === -1){
       showError("No vehicles of this type are available");
     } else {
-      showError("Succesfully reserved Vehicle Reservation #" + result.id);
+      showError("");
+      showReserved(result.id, result.email);
     }
   } catch (err) {
     console.error(err);
     showError(err.message);   // e.g. "ViewVehicle.insert: No vehicles of this type are available"
   }
 }
+
+function showReserved(id, email){
+  document.getElementById("reservedText").textContent = "Reservation #" + id + " is confirmed. A confirmation email will be sent to " + (email || "your email") + " shortly.";
+  document.getElementById("reservedModal").classList.add("open");
+  document.getElementById("confirmBtn").disabled = true;
+}
+
+document.getElementById("reservedClose").addEventListener("click", cancel);
 
 // ===== Start =====
 const startDate = new URLSearchParams(window.location.search).get("date") || todayString();

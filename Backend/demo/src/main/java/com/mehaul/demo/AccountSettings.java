@@ -1,8 +1,10 @@
 package com.mehaul.demo;
 
-import java.util.*;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import org.springframework.stereotype.Component;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.mehaul.demo.core.ClientVars;
 import com.mehaul.demo.core.Screen;
 
@@ -25,6 +27,7 @@ public class AccountSettings extends Screen {
 
     private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
+    @Autowired private Email mailer;
     @Override
     public Object edit(ClientVars vars) {
         int user_id = requireId(vars);
@@ -49,7 +52,7 @@ public class AccountSettings extends Screen {
         if (new_password != null && new_password.length() < 8) throw badRequest("New password must be at least 8 characters");
 
         // 1. Check the current password
-        Map<String, Object> user = queryOne("SELECT password_hash FROM User WHERE id = ?", user_id);
+        Map<String, Object> user = queryOne("SELECT password_hash, email, first_name FROM User WHERE id = ?", user_id);
         if (user == null) throw badRequest("Account not found");
         if (!encoder.matches(current, (String) user.get("password_hash"))) throw badRequest("Current password is incorrect");
 
@@ -65,6 +68,9 @@ public class AccountSettings extends Screen {
         changes.put("email", email);
         if (new_password != null) changes.put("password_hash", encoder.encode(new_password));
         updateRow("User", user_id, changes);
+        if(new_password != null) {
+            mailer.send(Email.Type.PASSWORD_CHANGED, (String) user.get("email"), Map.of("name", (String) user.get("first_name")));
+        }
 
         return Map.of("id", user_id, "first_name", first_name, "last_name", last_name, "email", email);
     }

@@ -1,8 +1,13 @@
 package com.mehaul.demo.core;
 
-import java.util.*;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -21,7 +26,6 @@ public class ScreenRouter {
 
     public ScreenRouter(Map<String, Screen> screens){
         this.screens = screens;
-        System.out.println("Screens: " + screens.keySet());
     }
 
     @PostMapping("/api/{screen}/{action}")
@@ -33,7 +37,6 @@ public class ScreenRouter {
         }
 
         ClientVars vars = new ClientVars(body);
-        System.out.println("Received from JS: " + screen + "." + action + " " + vars);
 
         return switch (action) {
             case "load"   -> s.load(vars);
