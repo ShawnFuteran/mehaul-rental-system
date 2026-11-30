@@ -24,6 +24,7 @@ public class ForgotPassword extends Screen {
 
     @Autowired private Email mailer;
 
+    // allows the user to change the password of the account they lost
     @Override
     public Object update(ClientVars vars) {
         String email        = vars.require("email").trim();
@@ -32,14 +33,15 @@ public class ForgotPassword extends Screen {
         // Same rule as Account Settings
         if (new_password.length() < 8) throw badRequest("New password must be at least 8 characters");
 
+        // queries the sql server for user data to change the password
         Map<String, Object> user = queryOne("SELECT id, email, first_name FROM User WHERE email = ?", email);
-        Map<String, Object> user = queryOne("SELECT id FROM User WHERE email = ?", email);
         if (user == null) throw badRequest("No account uses that email");
 
         // Same as Account Settings: store only the BCrypt hash
         updateRow("User", ((Number) user.get("id")).intValue(),
                   Map.of("password_hash", encoder.encode(new_password)));
-        
+
+        // sends a email to the user that their account password was changed
         mailer.send(Email.Type.PASSWORD_CHANGED, (String) user.get("email"), Map.of("name", (String) user.get("first_name")));
 
         return Map.of("reset", true);
