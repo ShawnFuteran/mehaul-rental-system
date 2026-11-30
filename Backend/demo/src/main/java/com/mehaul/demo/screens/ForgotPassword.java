@@ -24,6 +24,7 @@ public class ForgotPassword extends Screen {
 
     @Autowired private Email mailer;
 
+    // allows users to change the password to the account they lost the password to
     @Override
     public Object update(ClientVars vars) {
         String email = vars.require("email").trim();
@@ -32,6 +33,7 @@ public class ForgotPassword extends Screen {
         // Same rule as Account Settings
         if (new_password.length() < 8) throw badRequest("New password must be at least 8 characters");
 
+        // gets the sql data for the account with the same email
         Map<String, Object> user = queryOne("SELECT id, email, first_name FROM User WHERE email = ?", email);
         if (user == null) throw badRequest("No account uses that email");
 
