@@ -26,7 +26,7 @@ public class ForgotPassword extends Screen {
 
     @Override
     public Object update(ClientVars vars) {
-        String email        = vars.require("email").trim();
+        String email = vars.require("email").trim();
         String new_password = vars.require("new_password");
 
         // Same rule as Account Settings
@@ -39,6 +39,7 @@ public class ForgotPassword extends Screen {
         updateRow("User", ((Number) user.get("id")).intValue(),
                   Map.of("password_hash", encoder.encode(new_password)));
         
+        // Emails the user that the account password was changed
         mailer.send(Email.Type.PASSWORD_CHANGED, (String) user.get("email"), Map.of("name", (String) user.get("first_name")));
 
         return Map.of("reset", true);
