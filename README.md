@@ -1,4 +1,4 @@
-# CP317-Group-41
+# mehaul-rental-system
 
 ## Requirements:
 - Java 25.0.5.0.3 or newer
